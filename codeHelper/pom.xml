@@ -30,6 +30,14 @@
         <java.version>21</java.version>
     </properties>
     <dependencies>
+        <!-- DeepSeek 官方 API 兼容 OpenAI 协议，用 langchain4j 的 open-ai 客户端直连 -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-open-ai-spring-boot4-starter</artifactId>
+            <version>1.24.0-beta34</version>
+        </dependency>
+
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>

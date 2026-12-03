@@ -34,3 +34,9 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Pi Web / agent 运行时数据（不入库）###
+.pi-web/
+
+### macOS ###
+.DS_Store
