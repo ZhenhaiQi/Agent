@@ -17,7 +17,7 @@ import java.util.List;
  */
 @Service
 @Slf4j
-public class AiCodeHelper {
+public class AiFitHelper {
 
     private static final String SYSTEM_MESSAGE = """
             # 角色

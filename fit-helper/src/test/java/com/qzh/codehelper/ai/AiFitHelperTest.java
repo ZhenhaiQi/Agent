@@ -26,14 +26,14 @@ import static org.mockito.Mockito.when;
  * @author qizhenhai
  */
 @SpringBootTest
-class AiCodeHelperTest {
+class AiFitHelperTest {
     @Resource
-    private AiCodeHelper aiCodeHelper;
+    private AiFitHelper aiFitHelper;
 
-    private static AiCodeHelper newHelper(ChatModel chatModel) {
-        AiCodeHelper aiCodeHelper = new AiCodeHelper();
-        ReflectionTestUtils.setField(aiCodeHelper, "chatModel", chatModel);
-        return aiCodeHelper;
+    private static AiFitHelper newHelper(ChatModel chatModel) {
+        AiFitHelper aiFitHelper = new AiFitHelper();
+        ReflectionTestUtils.setField(aiFitHelper, "chatModel", chatModel);
+        return aiFitHelper;
     }
 
     @Test
@@ -69,6 +69,6 @@ class AiCodeHelperTest {
 
     @Test
     void chat() {
-        aiCodeHelper.chat("你好，我是一个程序员，平时工作久坐");
+        aiFitHelper.chat("你好，我正在进行碳循环减脂");
     }
 }
