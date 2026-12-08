@@ -30,6 +30,14 @@
         <java.version>21</java.version>
     </properties>
     <dependencies>
+        <!-- AI Service 声明式能力：@AiService 自动装配 + @SystemMessage/@UserMessage 注解
+             （传递引入 dev.langchain4j:langchain4j 主模块） -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-spring-boot4-starter</artifactId>
+            <version>1.24.0-beta34</version>
+        </dependency>
+
         <!-- DeepSeek 官方 API 兼容 OpenAI 协议，用 langchain4j 的 open-ai 客户端直连 -->
         <dependency>
             <groupId>dev.langchain4j</groupId>
