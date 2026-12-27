@@ -2,11 +2,13 @@ package com.qzh.fithelper.ai;
 
 import com.qzh.fithelper.ai.memory.AiChatMessage;
 import com.qzh.fithelper.ai.memory.AiChatMessageRepository;
+import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.ChatMessageDeserializer;
 import dev.langchain4j.data.message.SystemMessage;
 import dev.langchain4j.data.message.UserMessage;
+import dev.langchain4j.service.Result;
 import dev.langchain4j.store.memory.chat.ChatMemoryStore;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
@@ -118,6 +120,39 @@ class AiFitHelperServiceTest {
         assertThat(restored).isEqualTo(rows.stream()
                 .map(row -> ChatMessageDeserializer.messageFromJson(row.getMessageJson()))
                 .toList());
+    }
+
+    /**
+     * Result 封装：一次回答同时拿到文本、token 用量、RAG 命中的知识片段、结束原因。
+     */
+    @Test
+    void chatWithResultShouldExposeMetadata() {
+        String sessionId = UUID.randomUUID().toString();
+
+        Result<String> result = aiFitHelperService.chatWithResult(
+                sessionId, "碳水循环的高碳日碳水应该吃多少？");
+
+        System.out.println("\n========== chatWithResult ==========");
+        System.out.println("content      = " + preview(result.content()));
+        System.out.println("tokenUsage   = " + result.tokenUsage());
+        System.out.println("finishReason = " + result.finishReason());
+        System.out.println("sources(" + result.sources().size() + "):");
+        result.sources().forEach(source -> System.out.println("  - "
+                + source.textSegment().metadata().getString(Document.FILE_NAME)));
+        System.out.println();
+
+        assertThat(result.content()).isNotBlank();
+        assertThat(result.tokenUsage()).isNotNull();
+        assertThat(result.tokenUsage().inputTokenCount()).isPositive();
+        assertThat(result.finishReason()).isNotNull();
+        // 这个问题命中知识库，应该能拿到 RAG 来源
+        assertThat(result.sources()).isNotEmpty();
+        assertThat(result.sources().stream()
+                .map(source -> source.textSegment().metadata().getString(Document.FILE_NAME))
+                .toList()).contains("04-fat-loss-and-carb-cycling.md");
+
+        // 带 Result 的调用同样写会话记忆：System + User + AI = 3 条
+        assertThat(repository.findByMemoryIdOrderByIdAsc(sessionId)).hasSize(3);
     }
 
     private static String typeOf(ChatMessage message) {

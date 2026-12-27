@@ -3,8 +3,14 @@ package com.qzh.fithelper.ai;
 import dev.langchain4j.data.message.ImageContent;
 import dev.langchain4j.data.message.TextContent;
 import dev.langchain4j.data.message.UserMessage;
+import dev.langchain4j.model.output.FinishReason;
+import dev.langchain4j.model.output.TokenUsage;
+import dev.langchain4j.rag.content.Content;
+import dev.langchain4j.service.Result;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -44,5 +50,25 @@ class AiFitHelperTest {
 
         assertThat(newHelper().chat("s1", userMessage)).isEqualTo("圆肩");
         verify(service).chat("s1", userMessage.contents());
+    }
+
+    @Test
+    void chatWithResult_shouldReturnResultWithMetadata() {
+        Result<String> expected = Result.<String>builder()
+                .content("高碳日碳水 3-5 g/kg")
+                .tokenUsage(new TokenUsage(120, 30))
+                .sources(List.of(Content.from("《减脂与碳水循环》")))
+                .finishReason(FinishReason.STOP)
+                .build();
+        when(service.chatWithResult("s1", "高碳日吃多少碳水")).thenReturn(expected);
+
+        Result<String> actual = newHelper().chatWithResult("s1", "高碳日吃多少碳水");
+
+        assertThat(actual).isSameAs(expected);
+        assertThat(actual.content()).isEqualTo("高碳日碳水 3-5 g/kg");
+        assertThat(actual.tokenUsage().inputTokenCount()).isEqualTo(120);
+        assertThat(actual.sources()).hasSize(1);
+        assertThat(actual.finishReason()).isEqualTo(FinishReason.STOP);
+        verify(service).chatWithResult("s1", "高碳日吃多少碳水");
     }
 }

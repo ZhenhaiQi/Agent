@@ -2,6 +2,7 @@ package com.qzh.fithelper.ai;
 
 import dev.langchain4j.data.message.Content;
 import dev.langchain4j.service.MemoryId;
+import dev.langchain4j.service.Result;
 import dev.langchain4j.service.SystemMessage;
 import dev.langchain4j.service.UserMessage;
 
@@ -21,6 +22,13 @@ public interface AiFitHelperService {
 
     @SystemMessage(fromResource = "system-prompt.txt")
     String chat(@MemoryId String sessionId, @UserMessage String message);
+
+    /**
+     * 和 {@link #chat(String, String)} 一样的内容，但用 {@link Result} 包起来，
+     * 除了回答文本还能拿到 token 用量、RAG 命中的知识片段（sources）、结束原因。
+     */
+    @SystemMessage(fromResource = "system-prompt.txt")
+    Result<String> chatWithResult(@MemoryId String sessionId, @UserMessage String message);
 
     /**
      * 多模态入口（图文），需模型支持多模态输入。

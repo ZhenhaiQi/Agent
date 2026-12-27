@@ -1,6 +1,7 @@
 package com.qzh.fithelper.ai;
 
 import dev.langchain4j.data.message.UserMessage;
+import dev.langchain4j.service.Result;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,17 @@ public class AiFitHelper {
         String reply = aiFitHelperService.chat(sessionId, userMessage.contents());
         log.info("sessionId={} AI输出：{}", sessionId, reply);
         return reply;
+    }
+
+    /**
+     * 带元信息的回答：除文本外还能拿到 token 用量、RAG 命中的知识片段、结束原因。
+     */
+    public Result<String> chatWithResult(String sessionId, String message) {
+        Result<String> result = aiFitHelperService.chatWithResult(sessionId, message);
+        log.info("sessionId={} AI输出：{}，sources={}，tokens={}",
+                sessionId, result.content(),
+                result.sources().size(), result.tokenUsage());
+        return result;
     }
 
     /**
