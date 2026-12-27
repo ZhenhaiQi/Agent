@@ -41,10 +41,13 @@ public class AiRagConfig {
     private static final String META_TITLE = "title";
 
     /**
-     * 单个片段的 token 上限，以及相邻片段的重叠量。
+     * 单个片段的字符上限，以及相邻片段的重叠量。
+     * <p>
+     * 注意：{@code DocumentSplitters.recursive(int, int)} 这个两参重载是按<b>字符</b>计的
+     *（内部 tokenCountEstimator 为 null）；中文场景下 1 字≈0.6～1 个 token，320 字远低于 bge 的 512 上限。
      */
-    private static final int SEGMENT_TOKENS = 320;
-    private static final int SEGMENT_OVERLAP_TOKENS = 40;
+    private static final int SEGMENT_MAX_CHARS = 320;
+    private static final int SEGMENT_OVERLAP_CHARS = 40;
 
     /**
      * 每次检索最多带几段、以及相似度下限（低于该值的不注入上下文）。
@@ -69,7 +72,7 @@ public class AiRagConfig {
         List<Document> documents = loadDocuments();
 
         EmbeddingStoreIngestor.builder()
-                .documentSplitter(DocumentSplitters.recursive(SEGMENT_TOKENS, SEGMENT_OVERLAP_TOKENS))
+                .documentSplitter(DocumentSplitters.recursive(SEGMENT_MAX_CHARS, SEGMENT_OVERLAP_CHARS))
                 // 给每个片段加上文档标题，避免切块后丢失主题信息
                 .textSegmentTransformer(segment -> TextSegment.from(
                         "《" + segment.metadata().getString(META_TITLE) + "》\n" + segment.text(),
