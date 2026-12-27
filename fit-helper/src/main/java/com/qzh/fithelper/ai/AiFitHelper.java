@@ -48,6 +48,16 @@ public class AiFitHelper {
     }
 
     /**
+     * 食物照片分析入口：传入带图片的 UserMessage，返回结构化营养估算。
+     */
+    public AiFitHelperService.FoodAnalysis analyzeFoodPhoto(String sessionId, UserMessage userMessage) {
+        AiFitHelperService.FoodAnalysis analysis =
+                aiFitHelperService.analyzeFoodPhoto(sessionId, userMessage.contents());
+        log.info("sessionId={} 食物分析：{} kcal，items={}", sessionId, analysis.totalKcal(), analysis.items());
+        return analysis;
+    }
+
+    /**
      * 结构化输出入口，返回反序列化后的报告对象。
      */
     public AiFitHelperService.Report chatForReport(String sessionId, String message) {

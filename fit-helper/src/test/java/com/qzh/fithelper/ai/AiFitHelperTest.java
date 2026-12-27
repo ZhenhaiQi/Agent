@@ -53,6 +53,25 @@ class AiFitHelperTest {
     }
 
     @Test
+    void analyzeFoodPhoto_shouldPassContentsThrough() {
+        UserMessage userMessage = UserMessage.from(
+                TextContent.from("看看这顿饭多少热量"),
+                ImageContent.from("aGVsbG8=", "image/png")
+        );
+        AiFitHelperService.FoodAnalysis expected = new AiFitHelperService.FoodAnalysis(
+                List.of(new AiFitHelperService.FoodItem("鸡胸肉", 150.0, 200, 33.0, 0.0, 5.0, "medium")),
+                200, 33.0, 0.0, 5.0, "份量靠拍照估算，误差 ±20%~30%，请确认");
+        when(service.analyzeFoodPhoto("s1", userMessage.contents())).thenReturn(expected);
+
+        AiFitHelperService.FoodAnalysis actual = newHelper().analyzeFoodPhoto("s1", userMessage);
+
+        assertThat(actual).isSameAs(expected);
+        assertThat(actual.totalKcal()).isEqualTo(200);
+        assertThat(actual.items()).hasSize(1);
+        verify(service).analyzeFoodPhoto("s1", userMessage.contents());
+    }
+
+    @Test
     void chatWithResult_shouldReturnResultWithMetadata() {
         Result<String> expected = Result.<String>builder()
                 .content("高碳日碳水 3-5 g/kg")

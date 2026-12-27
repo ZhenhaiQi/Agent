@@ -45,8 +45,41 @@ public interface AiFitHelperService {
     Report chatForReport(@MemoryId String sessionId, @UserMessage String message);
 
     /**
+     * 食物照片分析：多模态输入（文字 + 图片），返回结构化的营养估算。
+     * <p>
+     * 模型返回的 JSON 会被反序列化成 {@link FoodAnalysis}。
+     */
+    @SystemMessage(fromResource = "food-analysis-prompt.txt")
+    FoodAnalysis analyzeFoodPhoto(@MemoryId String sessionId, @UserMessage List<Content> contents);
+
+    /**
      * 学习报告。
      */
     record Report(String name, List<String> suggestionList) {
+    }
+
+    /**
+     * 单个食物的营养估算。数值为估算区间中值，不是精确值。
+     */
+    record FoodItem(
+            String name,
+            Double grams,
+            Integer kcal,
+            Double proteinG,
+            Double carbG,
+            Double fatG,
+            String confidence) {
+    }
+
+    /**
+     * 一张食物照片的整体分析结果。
+     */
+    record FoodAnalysis(
+            List<FoodItem> items,
+            Integer totalKcal,
+            Double totalProteinG,
+            Double totalCarbG,
+            Double totalFatG,
+            String note) {
     }
 }

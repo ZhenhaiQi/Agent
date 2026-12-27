@@ -6,6 +6,8 @@ import dev.langchain4j.data.document.splitter.DocumentSplitters;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.embedding.onnx.bgesmallzhv15q.BgeSmallZhV15QuantizedEmbeddingModel;
+import dev.langchain4j.rag.DefaultRetrievalAugmentor;
+import dev.langchain4j.rag.RetrievalAugmentor;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.rag.content.retriever.EmbeddingStoreContentRetriever;
 import dev.langchain4j.store.embedding.EmbeddingStore;
@@ -96,6 +98,20 @@ public class AiRagConfig {
                 .maxResults(MAX_RESULTS)
                 .minScore(MIN_SCORE)
                 .build();
+    }
+
+    /**
+     * 给 AI Service 用的检索增强器。
+     * <p>
+     * 包了一层 {@link MultimodalSafeRetrievalAugmentor}，否则带图片的消息会在
+     * {@code DefaultRetrievalAugmentor#augment} 里的 {@code singleText()} 抛异常。
+     */
+    @Bean
+    public RetrievalAugmentor retrievalAugmentor(ContentRetriever contentRetriever) {
+        return new MultimodalSafeRetrievalAugmentor(
+                DefaultRetrievalAugmentor.builder()
+                        .contentRetriever(contentRetriever)
+                        .build());
     }
 
     private static List<Document> loadDocuments() {

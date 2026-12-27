@@ -4,16 +4,25 @@ import com.qzh.fithelper.ai.memory.AiChatMessage;
 import com.qzh.fithelper.ai.memory.AiChatMessageRepository;
 import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.message.AiMessage;
+import dev.langchain4j.data.message.ImageContent;
+import dev.langchain4j.data.message.TextContent;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.ChatMessageDeserializer;
 import dev.langchain4j.data.message.SystemMessage;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.service.Result;
+import dev.langchain4j.data.message.Content;
 import dev.langchain4j.store.memory.chat.ChatMemoryStore;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import javax.imageio.ImageIO;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
 
@@ -153,6 +162,88 @@ class AiFitHelperServiceTest {
 
         // 带 Result 的调用同样写会话记忆：System + User + AI = 3 条
         assertThat(repository.findByMemoryIdOrderByIdAsc(sessionId)).hasSize(3);
+    }
+
+
+    /**
+     * 多模态：deepseek-chat 现在支持图片输入，验证 chat(sessionId, List<Content>) 这条链路能走通。
+     */
+    @Test
+    void chatWithImageShouldWork() {
+        String sessionId = UUID.randomUUID().toString();
+
+        ImageContent image = ImageContent.from("iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAABnklEQVR4nO3bwU0EMQxA0dmIJtIQFVEGFVEQuXLhzpUL8yXGdryj/6+gjfXwRlqx8/j++jzs78bJz0wgTiBIIEggSCBIIEggSCBIIEggSCBIIEggSCBIIEggSCBIIEggSCBIIEggSCBIIEggSCDo5djd+ng7/4X5+n7s67HlywuLUPpgVQOt/9LsYqoDWhE09UwVQCuappJpPLXOkf/646mnLzgl6y22SmgK3m7jNjpHzrnjNjpJp/tRoxZobV2fjBnGzXTCJxn304mdxzuoBGg1W5/AqdygfKDVcn2iZnODkoFW4/UJmdANggSCBMoEWu0voOtzukGQQJBAkECQQJBAkECQQJBAkECZQHPrd79q5nSDIIEggZKBZvtr6OKEblA+0Gy8RNdnc4NKgGbLJQqZyg2qAprNlihqnsgNmm2MAicJfovNBkaxM3gHlQPNrUsUfnrKBs1NRhnn5j7ts6r+N533J8m9g2bJKqWekn5Jz2Sj7Nf3iUPIZ1Yhn3puCfQ7n5t/7vyoAQkECQQJBAkECQQJBAkECQQJdJz3A29ghTuHuR8ZAAAAAElFTkSuQmCC", "image/png");
+        String reply = aiFitHelperService.chat(sessionId, List.of(
+                TextContent.from("这张图主色调是什么？请用一句话回答。"),
+                image));
+
+        System.out.println("\n========== chatWithImage ==========");
+        System.out.println(reply);
+        System.out.println();
+
+        assertThat(reply).isNotBlank();
+        assertThat(reply).doesNotContainIgnoringCase("cannot").doesNotContain("无法");
+    }
+
+
+    /**
+     * 食物照片分析：多模态输入 → 结构化营养估算（FoodAnalysis）。
+     */
+    @Test
+    void analyzeFoodPhotoShouldReturnNutritionEstimate() throws Exception {
+        String sessionId = UUID.randomUUID().toString();
+
+        AiFitHelperService.FoodAnalysis analysis = aiFitHelperService.analyzeFoodPhoto(
+                sessionId, List.of(TextContent.from("帮我看看这顿饭的热量、蛋白质、碳水和脂肪"), syntheticMealImage()));
+
+        System.out.println("\n========== analyzeFoodPhoto ==========");
+        System.out.println("totalKcal     = " + analysis.totalKcal());
+        System.out.println("totalProteinG = " + analysis.totalProteinG());
+        System.out.println("totalCarbG    = " + analysis.totalCarbG());
+        System.out.println("totalFatG     = " + analysis.totalFatG());
+        analysis.items().forEach(item -> System.out.printf("  - %s %sg %skcal P%s C%s F%s [%s]%n",
+                item.name(), item.grams(), item.kcal(), item.proteinG(), item.carbG(), item.fatG(), item.confidence()));
+        System.out.println("note = " + analysis.note());
+        System.out.println();
+
+        assertThat(analysis.items()).isNotEmpty();
+        assertThat(analysis.totalKcal()).isNotNull().isPositive();
+        assertThat(analysis.totalProteinG()).isNotNull();
+        assertThat(analysis.totalCarbG()).isNotNull();
+        assertThat(analysis.totalFatG()).isNotNull();
+        assertThat(analysis.note()).isNotBlank();
+
+        // 这一轮同样写入会话记忆：System + User + AI = 3 条
+        List<AiChatMessage> rows = repository.findByMemoryIdOrderByIdAsc(sessionId);
+        assertThat(rows).hasSize(3);
+        // 图片只落 URL / 占位符，base64 不进库
+        String userJson = rows.get(1).getMessageJson();
+        System.out.println("user 行 json 长度 = " + userJson.length() + "，内容 = " + userJson);
+        assertThat(userJson).doesNotContain("iVBORw0KGgo");
+        assertThat(userJson.length()).isLessThan(1000);
+    }
+
+    /**
+     * 画一张合成"餐盘"图（盘子 + 米饭 + 鸡胸肉 + 西兰花），避免测试依赖外部图片文件。
+     */
+    private static ImageContent syntheticMealImage() throws Exception {
+        BufferedImage image = new BufferedImage(320, 240, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = image.createGraphics();
+        g.setColor(new Color(235, 228, 216));
+        g.fillRect(0, 0, 320, 240);
+        g.setColor(Color.WHITE);
+        g.fillOval(30, 10, 260, 220);
+        g.setColor(new Color(250, 249, 243));
+        g.fillOval(80, 55, 95, 85);
+        g.setColor(new Color(196, 146, 96));
+        g.fillRoundRect(185, 70, 75, 60, 18, 18);
+        g.setColor(new Color(78, 130, 62));
+        g.fillOval(120, 150, 55, 45);
+        g.dispose();
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", out);
+        return ImageContent.from(Base64.getEncoder().encodeToString(out.toByteArray()), "image/png");
     }
 
     private static String typeOf(ChatMessage message) {

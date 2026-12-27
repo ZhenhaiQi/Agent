@@ -2,7 +2,7 @@ package com.qzh.fithelper.ai;
 
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.model.chat.ChatModel;
-import dev.langchain4j.rag.content.retriever.ContentRetriever;
+import dev.langchain4j.rag.RetrievalAugmentor;
 import dev.langchain4j.service.AiServices;
 import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Bean;
@@ -25,7 +25,7 @@ public class AiFitHelperServiceFactory {
     private ChatMemoryProvider chatMemoryProvider;
 
     @Resource
-    private ContentRetriever contentRetriever;
+    private RetrievalAugmentor retrievalAugmentor;
 
     @Bean
     public AiFitHelperService aiFitHelperService() {
@@ -33,7 +33,10 @@ public class AiFitHelperServiceFactory {
                 .chatModel(chatModel)
                 .chatMemoryProvider(chatMemoryProvider)
                 // 回答前先从 doc/ 知识库里检索相关片段拼进上下文
-                .contentRetriever(contentRetriever)
+                // （用 retrievalAugmentor 而不是 contentRetriever，是为了兼容带图片的多模态消息）
+                .retrievalAugmentor(retrievalAugmentor)
+                // 不把检索到的片段和格式指令写进会话记忆，只存用户原话（图片由 MySqlChatMemoryStore 降级成 URL/占位符）
+                .storeRetrievedContentInChatMemory(false)
                 .build();
     }
 }
