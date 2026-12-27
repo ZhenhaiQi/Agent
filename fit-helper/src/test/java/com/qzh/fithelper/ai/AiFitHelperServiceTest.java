@@ -1,7 +1,7 @@
-package com.qzh.codehelper.ai;
+package com.qzh.fithelper.ai;
 
-import com.qzh.codehelper.ai.memory.AiChatMessage;
-import com.qzh.codehelper.ai.memory.AiChatMessageRepository;
+import com.qzh.fithelper.ai.memory.AiChatMessage;
+import com.qzh.fithelper.ai.memory.AiChatMessageRepository;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.ChatMessageDeserializer;
@@ -63,6 +63,8 @@ class AiFitHelperServiceTest {
     @Test
     void chatFit() {
         String sessionId = "123456";
+        // 固定 sessionId 便于直接去库里看数据，先清掉上一次运行留下的记录，保证断言稳定
+        chatMemoryStore.deleteMessages(sessionId);
 
         AiFitHelperService.Report report = aiFitHelperService.chatForReport(
                 sessionId, "我是振海，男，178cm，78kg，减脂期，我想使用碳循环减脂，给我一个计划");

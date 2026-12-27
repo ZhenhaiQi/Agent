@@ -1,4 +1,4 @@
-package com.qzh.codehelper;
+package com.qzh.fithelper;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

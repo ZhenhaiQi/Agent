@@ -1,4 +1,4 @@
-package com.qzh.codehelper.ai.memory;
+package com.qzh.fithelper.ai.memory;
 
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.ChatMessageDeserializer;

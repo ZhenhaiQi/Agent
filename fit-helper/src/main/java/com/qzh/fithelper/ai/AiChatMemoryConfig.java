@@ -1,4 +1,4 @@
-package com.qzh.codehelper.ai;
+package com.qzh.fithelper.ai;
 
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;

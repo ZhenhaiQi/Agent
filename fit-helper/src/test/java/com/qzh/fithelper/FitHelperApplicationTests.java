@@ -1,4 +1,4 @@
-package com.qzh.codehelper;
+package com.qzh.fithelper;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

@@ -1,4 +1,4 @@
-package com.qzh.codehelper.ai.memory;
+package com.qzh.fithelper.ai.memory;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

@@ -1,7 +1,8 @@
-package com.qzh.codehelper.ai;
+package com.qzh.fithelper.ai;
 
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.service.AiServices;
 import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Bean;
@@ -23,11 +24,16 @@ public class AiFitHelperServiceFactory {
     @Resource
     private ChatMemoryProvider chatMemoryProvider;
 
+    @Resource
+    private ContentRetriever contentRetriever;
+
     @Bean
     public AiFitHelperService aiFitHelperService() {
         return AiServices.builder(AiFitHelperService.class)
                 .chatModel(chatModel)
                 .chatMemoryProvider(chatMemoryProvider)
+                // 回答前先从 doc/ 知识库里检索相关片段拼进上下文
+                .contentRetriever(contentRetriever)
                 .build();
     }
 }

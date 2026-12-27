@@ -1,4 +1,4 @@
-package com.qzh.codehelper.ai.memory;
+package com.qzh.fithelper.ai.memory;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

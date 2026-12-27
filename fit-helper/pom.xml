@@ -38,6 +38,13 @@
             <version>1.24.0-beta34</version>
         </dependency>
 
+        <!-- RAG 检索：本地中文 embedding 模型（ONNX 量化 bge-small-zh-v1.5），离线可用，不需要额外的 API Key -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-embeddings-bge-small-zh-v15-q</artifactId>
+            <version>1.24.0-beta34</version>
+        </dependency>
+
         <!-- DeepSeek 官方 API 兼容 OpenAI 协议，用 langchain4j 的 open-ai 客户端直连 -->
         <dependency>
             <groupId>dev.langchain4j</groupId>

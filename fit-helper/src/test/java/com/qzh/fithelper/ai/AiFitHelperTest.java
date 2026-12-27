@@ -1,4 +1,4 @@
-package com.qzh.codehelper.ai;
+package com.qzh.fithelper.ai;
 
 import dev.langchain4j.data.message.ImageContent;
 import dev.langchain4j.data.message.TextContent;
