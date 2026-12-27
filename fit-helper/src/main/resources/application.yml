@@ -3,3 +3,8 @@ spring:
     name: fit-helper
   profiles:
     active: local
+
+fithelper:
+  guardrail:
+    # 敏感词库路径（本地私有文件，已 .gitignore；支持 classpath: 前缀）
+    sensitive-words-path: ${SENSITIVE_WORDS_PATH:config/sensitive-words.txt}

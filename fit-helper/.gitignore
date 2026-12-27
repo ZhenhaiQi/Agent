@@ -32,3 +32,7 @@ build/
 ### VS Code ###
 .vscode/
 application-local.yml
+
+### 敏感词库（私有配置，不进仓库）###
+config/sensitive-words.txt
+src/main/resources/sensitive-words.txt

@@ -1,5 +1,7 @@
 package com.qzh.fithelper.ai;
 
+import com.qzh.fithelper.ai.guardrail.SensitiveWordInputGuardrail;
+import com.qzh.fithelper.ai.guardrail.SensitiveWordOutputGuardrail;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.rag.RetrievalAugmentor;
@@ -31,6 +33,12 @@ public class AiFitHelperServiceFactory {
     @Resource
     private ToolProvider toolProvider;
 
+    @Resource
+    private SensitiveWordInputGuardrail sensitiveWordInputGuardrail;
+
+    @Resource
+    private SensitiveWordOutputGuardrail sensitiveWordOutputGuardrail;
+
     @Bean
     public AiFitHelperService aiFitHelperService() {
         return AiServices.builder(AiFitHelperService.class)
@@ -41,6 +49,9 @@ public class AiFitHelperServiceFactory {
                 .retrievalAugmentor(retrievalAugmentor)
                 // 不把检索到的片段和格式指令写进会话记忆，只存用户原话（图片由 MySqlChatMemoryStore 降级成 URL/占位符）
                 .storeRetrievedContentInChatMemory(false)
+                // 敏感词护栏：输入/输出各拦一道
+                .inputGuardrails(sensitiveWordInputGuardrail)
+                .outputGuardrails(sensitiveWordOutputGuardrail)
                 .build();
     }
 
@@ -56,6 +67,8 @@ public class AiFitHelperServiceFactory {
                 .retrievalAugmentor(retrievalAugmentor)
                 .storeRetrievedContentInChatMemory(false)
                 .toolProvider(toolProvider)
+                .inputGuardrails(sensitiveWordInputGuardrail)
+                .outputGuardrails(sensitiveWordOutputGuardrail)
                 .build();
     }
 }
