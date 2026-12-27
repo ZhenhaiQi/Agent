@@ -2,6 +2,7 @@ package com.qzh.fithelper.ai;
 
 import com.qzh.fithelper.ai.memory.AiChatMessage;
 import com.qzh.fithelper.ai.memory.AiChatMessageRepository;
+import com.qzh.fithelper.ai.nutrition.FoodAnalysisResult;
 import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ImageContent;
@@ -40,6 +41,9 @@ class AiFitHelperServiceTest {
 
     @Resource
     private AiFitHelperService aiFitHelperService;
+
+    @Resource
+    private AiFitHelper aiFitHelper;
 
     @Resource
     private AiChatMessageRepository repository;
@@ -193,20 +197,29 @@ class AiFitHelperServiceTest {
     void analyzeFoodPhotoShouldReturnNutritionEstimate() throws Exception {
         String sessionId = UUID.randomUUID().toString();
 
-        AiFitHelperService.FoodAnalysis analysis = aiFitHelperService.analyzeFoodPhoto(
-                sessionId, List.of(TextContent.from("帮我看看这顿饭的热量、蛋白质、碳水和脂肪"), syntheticMealImage()));
+        // 走门面：模型估算后会被本地中文营养表校正，不确定时会要求用户确认
+        FoodAnalysisResult result = aiFitHelper.analyzeFoodPhoto(
+                sessionId, UserMessage.from(
+                        TextContent.from("帮我看看这顿饭的热量、蛋白质、碳水和脂肪"), syntheticMealImage()));
+        AiFitHelperService.FoodAnalysis analysis = result.analysis();
 
         System.out.println("\n========== analyzeFoodPhoto ==========");
+        System.out.println("needsConfirm  = " + result.needsConfirmation());
+        System.out.println("confirmQuestion = " + result.confirmQuestion());
         System.out.println("totalKcal     = " + analysis.totalKcal());
         System.out.println("totalProteinG = " + analysis.totalProteinG());
         System.out.println("totalCarbG    = " + analysis.totalCarbG());
         System.out.println("totalFatG     = " + analysis.totalFatG());
-        analysis.items().forEach(item -> System.out.printf("  - %s %sg %skcal P%s C%s F%s [%s]%n",
-                item.name(), item.grams(), item.kcal(), item.proteinG(), item.carbG(), item.fatG(), item.confidence()));
+        analysis.items().forEach(item -> System.out.printf("  - %s %sg %skcal P%s C%s F%s [%s|%s]%n",
+                item.name(), item.grams(), item.kcal(), item.proteinG(), item.carbG(), item.fatG(),
+                item.confidence(), item.source()));
         System.out.println("note = " + analysis.note());
         System.out.println();
 
         assertThat(analysis.items()).isNotEmpty();
+        System.out.println("按营养表校正的项数 = " + analysis.items().stream()
+                .filter(item -> "table".equals(item.source())).count() + " / " + analysis.items().size());
+        assertThat(analysis.items()).anyMatch(item -> "table".equals(item.source()));
         assertThat(analysis.totalKcal()).isNotNull().isPositive();
         assertThat(analysis.totalProteinG()).isNotNull();
         assertThat(analysis.totalCarbG()).isNotNull();
@@ -221,6 +234,13 @@ class AiFitHelperServiceTest {
         System.out.println("user 行 json 长度 = " + userJson.length() + "，内容 = " + userJson);
         assertThat(userJson).doesNotContain("iVBORw0KGgo");
         assertThat(userJson.length()).isLessThan(1000);
+
+        // 合成图没有参照物，模型会给 low confidence → 应该要求用户确认；确认后拿回定稿
+        if (result.needsConfirmation()) {
+            AiFitHelperService.FoodAnalysis confirmed = aiFitHelper.confirmFoodAnalysis(sessionId).orElseThrow();
+            System.out.println("用户确认后 totalKcal = " + confirmed.totalKcal());
+            assertThat(confirmed.totalKcal()).isEqualTo(analysis.totalKcal());
+        }
     }
 
     /**

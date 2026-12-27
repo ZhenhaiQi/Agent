@@ -27,10 +27,16 @@
             <version>1.24.0-beta34</version>
         </dependency>
 
-        <!-- RAG 检索：本地中文 embedding 模型（ONNX 量化 bge-small-zh-v1.5），离线可用，不需要额外的 API Key -->
-        <dependency>
+        <!-- RAG 检索：本地中文 embedding 模型（ONNX 量化 bge-small-zh-v1.5），离线可用，不需要额外的 API Key -->        <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-embeddings-bge-small-zh-v15-q</artifactId>
+            <version>1.24.0-beta34</version>
+        </dependency>
+
+        <!-- MCP：通过 stdio 启动 openfoodfacts-mcp（Open Food Facts 开放食品库），给工具调用的 AI Service 提供条码/包装食品营养查询 -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-mcp</artifactId>
             <version>1.24.0-beta34</version>
         </dependency>
 

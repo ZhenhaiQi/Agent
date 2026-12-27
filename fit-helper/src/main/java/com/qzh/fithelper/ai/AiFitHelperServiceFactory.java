@@ -4,6 +4,7 @@ import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.rag.RetrievalAugmentor;
 import dev.langchain4j.service.AiServices;
+import dev.langchain4j.service.tool.ToolProvider;
 import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,6 +28,9 @@ public class AiFitHelperServiceFactory {
     @Resource
     private RetrievalAugmentor retrievalAugmentor;
 
+    @Resource
+    private ToolProvider toolProvider;
+
     @Bean
     public AiFitHelperService aiFitHelperService() {
         return AiServices.builder(AiFitHelperService.class)
@@ -37,6 +41,21 @@ public class AiFitHelperServiceFactory {
                 .retrievalAugmentor(retrievalAugmentor)
                 // 不把检索到的片段和格式指令写进会话记忆，只存用户原话（图片由 MySqlChatMemoryStore 降级成 URL/占位符）
                 .storeRetrievedContentInChatMemory(false)
+                .build();
+    }
+
+    /**
+     * 带工具（Open Food Facts 包装食品查询 + PubMed 文献检索）的 AI Service，和上面的结构化输出方法分开，
+     * 避免工具定义影响 {@code chatForReport} / {@code analyzeFoodPhoto} 的 JSON 输出约束。
+     */
+    @Bean
+    public AiFitHelperToolService aiFitHelperToolService() {
+        return AiServices.builder(AiFitHelperToolService.class)
+                .chatModel(chatModel)
+                .chatMemoryProvider(chatMemoryProvider)
+                .retrievalAugmentor(retrievalAugmentor)
+                .storeRetrievedContentInChatMemory(false)
+                .toolProvider(toolProvider)
                 .build();
     }
 }

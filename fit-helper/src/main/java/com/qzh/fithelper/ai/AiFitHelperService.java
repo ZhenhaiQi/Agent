@@ -60,6 +60,8 @@ public interface AiFitHelperService {
 
     /**
      * 单个食物的营养估算。数值为估算区间中值，不是精确值。
+     *
+     * @param source 估算来源：{@code table}=本地中文营养表校正，{@code model}=模型直接估算
      */
     record FoodItem(
             String name,
@@ -68,7 +70,8 @@ public interface AiFitHelperService {
             Double proteinG,
             Double carbG,
             Double fatG,
-            String confidence) {
+            String confidence,
+            String source) {
     }
 
     /**
