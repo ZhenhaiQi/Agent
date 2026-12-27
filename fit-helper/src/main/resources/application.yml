@@ -1,5 +1,5 @@
 spring:
   application:
-    name: codeHelper
+    name: fit-helper
   profiles:
     active: local
