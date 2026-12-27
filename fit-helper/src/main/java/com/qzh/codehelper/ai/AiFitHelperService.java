@@ -1,15 +1,44 @@
 package com.qzh.codehelper.ai;
 
+import dev.langchain4j.data.message.Content;
+import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.SystemMessage;
-import dev.langchain4j.service.spring.AiService;
+import dev.langchain4j.service.UserMessage;
+
+import java.util.List;
 
 /**
+ * 健身教练 AI 的能力声明，由 {@link AiFitHelperServiceFactory} 通过 {@code AiServices} 手工装配。
+ * <p>
+ * {@code @MemoryId} 即会话 ID，配合 {@code ChatMemoryProvider} 使用，
+ * 记忆内容通过 {@code MySqlChatMemoryStore} 落库，进程重启后同一 sessionId 仍能续上上下文。
+ * <p>
+ * 系统提示词统一放在 {@code classpath:system-prompt.txt}，改提示词不需要重新编译代码。
+ *
  * @author qizhenhai
  */
-
-//@AiService
 public interface AiFitHelperService {
 
     @SystemMessage(fromResource = "system-prompt.txt")
-    public String chat(String userMessage);
+    String chat(@MemoryId String sessionId, @UserMessage String message);
+
+    /**
+     * 多模态入口（图文），需模型支持多模态输入。
+     */
+    @SystemMessage(fromResource = "system-prompt.txt")
+    String chat(@MemoryId String sessionId, @UserMessage List<Content> contents);
+
+    /**
+     * 结构化输出：模型返回的 JSON 会被反序列化成 {@link Report}。
+     * <p>
+     * langchain4j 会自动在用户消息后追加「You must answer strictly in the following JSON format: ...」的格式约束。
+     */
+    @SystemMessage(fromResource = "system-prompt.txt")
+    Report chatForReport(@MemoryId String sessionId, @UserMessage String message);
+
+    /**
+     * 学习报告。
+     */
+    record Report(String name, List<String> suggestionList) {
+    }
 }
