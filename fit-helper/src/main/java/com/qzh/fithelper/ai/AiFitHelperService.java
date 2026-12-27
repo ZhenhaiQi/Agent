@@ -4,6 +4,7 @@ import dev.langchain4j.data.message.Content;
 import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.Result;
 import dev.langchain4j.service.SystemMessage;
+import dev.langchain4j.service.TokenStream;
 import dev.langchain4j.service.UserMessage;
 
 import java.util.List;
@@ -22,6 +23,14 @@ public interface AiFitHelperService {
 
     @SystemMessage(fromResource = "system-prompt.txt")
     String chat(@MemoryId String sessionId, @UserMessage String message);
+
+    /**
+     * 流式输出（SSE 用）：返回 {@link TokenStream}，由调用方挂 onPartialResponse / onCompleteResponse / onError 再 start()。
+     * <p>
+     * 记忆、RAG、护栏和 {@link #chat(String, String)} 走的是同一套配置。
+     */
+    @SystemMessage(fromResource = "system-prompt.txt")
+    TokenStream chatStream(@MemoryId String sessionId, @UserMessage String message);
 
     /**
      * 和 {@link #chat(String, String)} 一样的内容，但用 {@link Result} 包起来，

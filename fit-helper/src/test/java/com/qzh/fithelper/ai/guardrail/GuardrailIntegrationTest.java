@@ -6,7 +6,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
@@ -28,5 +32,30 @@ class GuardrailIntegrationTest {
         assertThatThrownBy(() -> aiFitHelperService.chat(sessionId, "请给我讲讲测试禁词A"))
                 .hasMessageContaining(SensitiveWordInputGuardrail.REFUSAL_MESSAGE)
                 .hasMessageNotContaining("测试禁词A");
+    }
+
+    @Test
+    void shouldBlockStreamingRequestToo() throws Exception {
+        String sessionId = UUID.randomUUID().toString();
+        AtomicReference<Throwable> error = new AtomicReference<>();
+        CountDownLatch done = new CountDownLatch(1);
+
+        try {
+            aiFitHelperService.chatStream(sessionId, "请给我讲讲测试禁词A")
+                    .onPartialResponse(token -> { })
+                    .onCompleteResponse(response -> done.countDown())
+                    .onError(e -> {
+                        error.set(e);
+                        done.countDown();
+                    })
+                    .start();
+        } catch (Exception e) {
+            error.set(e);
+            done.countDown();
+        }
+
+        assertThat(done.await(10, TimeUnit.SECONDS)).as("护栏应在 10 秒内拦下").isTrue();
+        assertThat(error.get()).isNotNull();
+        assertThat(error.get().getMessage()).contains(SensitiveWordInputGuardrail.REFUSAL_MESSAGE);
     }
 }

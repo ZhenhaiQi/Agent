@@ -3,6 +3,7 @@ package com.qzh.fithelper.ai;
 import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.Result;
 import dev.langchain4j.service.SystemMessage;
+import dev.langchain4j.service.TokenStream;
 import dev.langchain4j.service.UserMessage;
 
 /**
@@ -21,6 +22,12 @@ public interface AiFitHelperToolService {
 
     @SystemMessage(fromResource = "system-prompt.txt")
     String chat(@MemoryId String sessionId, @UserMessage String message);
+
+    /**
+     * 流式对话（SSE 用），同样挂了 MCP 工具：模型可能会先调工具再流式输出答案。
+     */
+    @SystemMessage(fromResource = "system-prompt.txt")
+    TokenStream chatStream(@MemoryId String sessionId, @UserMessage String message);
 
     /**
      * 带元信息（含 toolExecutions）的版本，方便验证工具确实被调用。

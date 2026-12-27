@@ -4,6 +4,7 @@ import com.qzh.fithelper.ai.guardrail.SensitiveWordInputGuardrail;
 import com.qzh.fithelper.ai.guardrail.SensitiveWordOutputGuardrail;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.StreamingChatModel;
 import dev.langchain4j.rag.RetrievalAugmentor;
 import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.tool.ToolProvider;
@@ -25,6 +26,9 @@ public class AiFitHelperServiceFactory {
     private ChatModel chatModel;
 
     @Resource
+    private StreamingChatModel streamingChatModel;
+
+    @Resource
     private ChatMemoryProvider chatMemoryProvider;
 
     @Resource
@@ -43,6 +47,8 @@ public class AiFitHelperServiceFactory {
     public AiFitHelperService aiFitHelperService() {
         return AiServices.builder(AiFitHelperService.class)
                 .chatModel(chatModel)
+                // chatStream(TokenStream) 这个方法走流式模型
+                .streamingChatModel(streamingChatModel)
                 .chatMemoryProvider(chatMemoryProvider)
                 // 回答前先从 doc/ 知识库里检索相关片段拼进上下文
                 // （用 retrievalAugmentor 而不是 contentRetriever，是为了兼容带图片的多模态消息）
@@ -63,6 +69,7 @@ public class AiFitHelperServiceFactory {
     public AiFitHelperToolService aiFitHelperToolService() {
         return AiServices.builder(AiFitHelperToolService.class)
                 .chatModel(chatModel)
+                .streamingChatModel(streamingChatModel)
                 .chatMemoryProvider(chatMemoryProvider)
                 .retrievalAugmentor(retrievalAugmentor)
                 .storeRetrievedContentInChatMemory(false)

@@ -5,6 +5,7 @@ import com.qzh.fithelper.ai.nutrition.FoodAnalysisResult;
 import com.qzh.fithelper.ai.nutrition.FoodEstimateDraftStore;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.service.Result;
+import dev.langchain4j.service.TokenStream;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -49,6 +50,20 @@ public class AiFitHelper {
         String reply = aiFitHelperService.chat(sessionId, userMessage.contents());
         log.info("sessionId={} AI输出：{}", sessionId, reply);
         return reply;
+    }
+
+    /**
+     * 流式对话入口：拿到 TokenStream 后由调用方挂回调并 start()（Controller 里接成 SSE）。
+     */
+    public TokenStream chatStream(String sessionId, String message) {
+        return aiFitHelperService.chatStream(sessionId, message);
+    }
+
+    /**
+     * 带工具的流式对话入口：先检索/查 MCP 工具，再流式输出答案。
+     */
+    public TokenStream chatStreamWithTools(String sessionId, String message) {
+        return aiFitHelperToolService.chatStream(sessionId, message);
     }
 
     /**
